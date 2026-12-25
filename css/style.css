@@ -241,3 +241,35 @@ body {
   background: #d32f2f;
   color: #fff;
 }
+/* --- 取得履歴・デザイン切替タブ --- */
+.history-box {
+  background: #f4f6f9;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.history-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.history-tab-btn {
+  background: #fff;
+  border: 1px solid #ccc;
+  color: #333;
+  padding: 5px 10px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.history-tab-btn.active {
+  background: #004098;
+  color: #fff;
+  border-color: #004098;
+  font-weight: bold;
+}
