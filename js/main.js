@@ -55,3 +55,47 @@ function setupDebugPanel() {
 }
 
 init();
+import { recordStamp, setSimulatedDate, resetAllData } from './storage.js';
+import { getSpotFromURL, cleanURLParam } from './nfc.js';
+import { renderStampGrid, showGetAnimationModal } from './ui.js';
+
+let spotsData = {};
+
+// ロード画面を消す関数
+function hideLoadingScreen() {
+  const loader = document.getElementById('loading-screen');
+  if (loader) {
+    loader.classList.add('fade-out');
+  }
+}
+
+async function init() {
+  try {
+    let response = await fetch('./data/stamps.json');
+    if (!response.ok) {
+      response = await fetch('./stamps.json');
+    }
+    spotsData = await response.json();
+  } catch (error) {
+    console.error('JSON読み込みエラー:', error);
+  }
+
+  // NFCタッチチェック
+  const touchedSpotId = getSpotFromURL();
+  if (touchedSpotId && spotsData[touchedSpotId]) {
+    const result = recordStamp(touchedSpotId);
+    cleanURLParam();
+    showGetAnimationModal(spotsData[touchedSpotId], result);
+  }
+
+  // 画面を描画
+  refresh();
+
+  // PCテスト用パネルのイベント設定
+  setupDebugPanel();
+
+  // すべての準備が終わったらロード画面を消す（少しだけ余韻を残すと綺麗に見えます）
+  setTimeout(hideLoadingScreen, 300);
+}
+
+// （refresh と setupDebugPanel はそのまま同じ）
