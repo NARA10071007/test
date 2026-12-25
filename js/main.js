@@ -4,24 +4,42 @@ import { renderStampGrid, showGetAnimationModal } from './ui.js';
 
 let spotsData = {};
 
-async function init() {
-  // 1. JSONデータを読み込む
-  const response = await fetch('data/stamps.json');
-  spotsData = await response.json();
-
-  // 2. NFCタッチ（URLに ?spot=〇〇 があるか）をチェック
-  const touchedSpotId = getSpotFromURL();
-  if (touchedSpotId && spotsData[touchedSpotId]) {
-    const result = recordStamp(touchedSpotId);
-    cleanURLParam(); // URLを綺麗に戻す
-    showGetAnimationModal(spotsData[touchedSpotId], result);
+// ロード画面を消す関数
+function hideLoadingScreen() {
+  const loader = document.getElementById('loading-screen');
+  if (loader) {
+    loader.classList.add('fade-out');
   }
+}
 
-  // 3. 画面を描画
-  refresh();
+async function init() {
+  try {
+    // 1. JSONデータを読み込む
+    let response = await fetch('./data/stamps.json');
+    if (!response.ok) {
+      response = await fetch('./stamps.json');
+    }
+    spotsData = await response.json();
 
-  // 4. PCテスト用パネルのイベント設定
-  setupDebugPanel();
+    // 2. NFCタッチチェック
+    const touchedSpotId = getSpotFromURL();
+    if (touchedSpotId && spotsData[touchedSpotId]) {
+      const result = recordStamp(touchedSpotId);
+      cleanURLParam();
+      showGetAnimationModal(spotsData[touchedSpotId], result);
+    }
+
+    // 3. 画面を描画
+    refresh();
+
+    // 4. PCテスト用パネルのイベント設定
+    setupDebugPanel();
+  } catch (error) {
+    console.error('起動エラー:', error);
+  } finally {
+    // 成功してもエラーが起きても、必ずロード画面を消す安全装置
+    setTimeout(hideLoadingScreen, 300);
+  }
 }
 
 function refresh() {
@@ -47,6 +65,7 @@ function setupDebugPanel() {
   document.querySelectorAll('.nfc-sim-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const spotId = btn.dataset.spot;
+      if (!spotsData[spotId]) return;
       const result = recordStamp(spotId);
       refresh();
       showGetAnimationModal(spotsData[spotId], result);
@@ -55,47 +74,3 @@ function setupDebugPanel() {
 }
 
 init();
-import { recordStamp, setSimulatedDate, resetAllData } from './storage.js';
-import { getSpotFromURL, cleanURLParam } from './nfc.js';
-import { renderStampGrid, showGetAnimationModal } from './ui.js';
-
-let spotsData = {};
-
-// ロード画面を消す関数
-function hideLoadingScreen() {
-  const loader = document.getElementById('loading-screen');
-  if (loader) {
-    loader.classList.add('fade-out');
-  }
-}
-
-async function init() {
-  try {
-    let response = await fetch('./data/stamps.json');
-    if (!response.ok) {
-      response = await fetch('./stamps.json');
-    }
-    spotsData = await response.json();
-  } catch (error) {
-    console.error('JSON読み込みエラー:', error);
-  }
-
-  // NFCタッチチェック
-  const touchedSpotId = getSpotFromURL();
-  if (touchedSpotId && spotsData[touchedSpotId]) {
-    const result = recordStamp(touchedSpotId);
-    cleanURLParam();
-    showGetAnimationModal(spotsData[touchedSpotId], result);
-  }
-
-  // 画面を描画
-  refresh();
-
-  // PCテスト用パネルのイベント設定
-  setupDebugPanel();
-
-  // すべての準備が終わったらロード画面を消す（少しだけ余韻を残すと綺麗に見えます）
-  setTimeout(hideLoadingScreen, 300);
-}
-
-// （refresh と setupDebugPanel はそのまま同じ）
