@@ -1,0 +1,41 @@
+{
+  "railway": {
+    "id": "railway",
+    "name": "鉄道同好会",
+    "place": "3階 選択教室A",
+    "passcode": "1101",
+    "icon": "🚃",
+    "hint": "3階奥の教室入口ポスターにNFCタグがあります！",
+    "dailyDesign": {
+      "2026-10-24": { "color": "#004098", "label": "DAY 1 限定" },
+      "2026-10-25": { "color": "#d9381e", "label": "DAY 2 限定" }
+    },
+    "defaultDesign": { "color": "#2e7d32", "label": "通常版" }
+  },
+  "gym": {
+    "id": "gym",
+    "name": "体育館ステージ",
+    "place": "体育館 1階ロビー",
+    "passcode": "2202",
+    "icon": "🎸",
+    "hint": "体育館の受付横の看板をチェック！",
+    "dailyDesign": {
+      "2026-10-24": { "color": "#004098", "label": "DAY 1 限定" },
+      "2026-10-25": { "color": "#d9381e", "label": "DAY 2 限定" }
+    },
+    "defaultDesign": { "color": "#6a1b9a", "label": "通常版" }
+  },
+  "cafe": {
+    "id": "cafe",
+    "name": "中庭 模擬店エリア",
+    "place": "中庭 本部テント",
+    "passcode": "3303",
+    "icon": "🍜",
+    "hint": "中庭の食券売り場横にあります！",
+    "dailyDesign": {
+      "2026-10-24": { "color": "#004098", "label": "DAY 1 限定" },
+      "2026-10-25": { "color": "#d9381e", "label": "DAY 2 限定" }
+    },
+    "defaultDesign": { "color": "#ef6c00", "label": "通常版" }
+  }
+}
