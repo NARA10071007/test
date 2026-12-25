@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学園祭 デジタルスタンプ帳</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animation.css">
+<script src="https://jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <h1>🚃 学園祭デジタルスタンプ帳</h1>
+    <div class="status-bar">
+      <span>種類: <strong id="type-count">0</strong> / <span id="total-spots">0</span></span>
+      <span>合計獲得数: <strong id="total-count">0</strong> 回</span>
+      <span class="date-badge" id="current-date-display">----/--/--</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="guide-text">教室のNFCタグにスマホをかざすか、枠をタップして番号を入力しよう！</p>
+    <!-- ここにスタンプ一覧が自動生成される -->
+    <div id="stamp-grid" class="stamp-grid"></div>
+  </main>
+
+  <!-- スタンプ獲得＆詳細モーダル -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="modal-close" class="close-btn">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- PCテスト用デバッグパネル（本番公開時はこのfooterを消せばOK） -->
+  <footer class="debug-panel">
+    <p>🛠️ <strong>PC動作確認用テストパネル</strong></p>
+    <div class="debug-controls">
+      <button id="btn-day1">1日目 (2026-10-24) にする</button>
+      <button id="btn-day2">2日目 (2026-10-25) にする</button>
+      <button id="btn-reset" class="danger">データ全消去</button>
+    </div>
+    <div class="debug-nfc">
+      <span>擬似NFCタッチ：</span>
+      <button class="nfc-sim-btn" data-spot="railway">鉄道同好会</button>
+      <button class="nfc-sim-btn" data-spot="gym">体育館</button>
+      <button class="nfc-sim-btn" data-spot="cafe">模擬店エリア</button>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
