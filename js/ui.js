@@ -60,7 +60,6 @@ export function showGetAnimationModal(spot, result) {
   const design = getDesignForDate(spot, result.date);
 
   if (result.success) {
-    // 紙吹雪＆バイブレーション
     if (window.confetti) confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
     if (navigator.vibrate) navigator.vibrate(200);
 
@@ -85,38 +84,88 @@ export function showGetAnimationModal(spot, result) {
   modal.classList.remove('hidden');
 }
 
-// カードをタップしたときの詳細＆パスコード入力モーダル
+// カードをタップしたときの詳細＆コレクション閲覧モーダル
 function openSpotModal(spot, onUpdate) {
   const savedData = loadStampData();
   const record = savedData[spot.id];
+  const isCollected = record && record.count > 0;
   const today = getCurrentDate();
-  const alreadyToday = record && record.history.some(h => h.date === today);
+  const alreadyToday = isCollected && record.history.some(h => h.date === today);
 
-  const historyHTML = record
-    ? `<ul class="history-list"><strong>📜 取得履歴（計${record.count}回）</strong>${record.history.map((h, i) => `<li>・${i + 1}回目: ${h.date}</li>`).join('')}</ul>`
+  // 初期表示するスタンプデザイン（獲得済みなら最新の取得日）
+  const initialDate = isCollected ? record.history[record.history.length - 1].date : today;
+  const initialDesign = getDesignForDate(spot, initialDate);
+
+  // 獲得済みの場合の大きなスタンププレビュー表示
+  const stampPreviewHTML = isCollected
+    ? `
+      <div id="preview-stamp" class="stamp-circle collected" style="--ink-color: ${initialDesign.color}; width: 150px; height: 150px; margin: 12px auto;">
+        <span class="stamp-icon" style="font-size: 3.2rem;">${spot.icon}</span>
+        <span id="preview-label" class="stamp-label" style="font-size: 0.75rem;">${initialDesign.label}</span>
+      </div>
+      <p id="preview-date" style="font-size: 0.8rem; color: #555; margin-bottom: 8px;">表示中のスタンプ: ${initialDate}</p>
+    `
+    : `<p style="font-size: 0.85rem; background: #eef4ff; padding: 8px; border-radius: 6px; margin: 10px 0;">💡 ${spot.hint}</p>`;
+
+  // 取得履歴（タップするとその日のスタンプデザインに切り替わるボタン付き）
+  const historyHTML = isCollected
+    ? `
+      <div class="history-box">
+        <p style="font-size: 0.8rem; font-weight: bold; margin-bottom: 6px;">📜 取得履歴（タップで絵柄を切替・計${record.count}回）</p>
+        <div class="history-buttons">
+          ${record.history.map((h, i) => `
+            <button class="history-tab-btn ${i === record.history.length - 1 ? 'active' : ''}" data-date="${h.date}">
+              ${i + 1}回目 (${h.date})
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `
     : '';
 
   modalBody.innerHTML = `
-    <h3>${spot.icon} ${spot.name}</h3>
-    <p style="font-size: 0.85rem; color: #666; margin: 6px 0;">場所: ${spot.place}</p>
-    <p style="font-size: 0.85rem; background: #eef4ff; padding: 8px; border-radius: 6px; margin: 10px 0;">💡 ${spot.hint}</p>
+    <h3>${spot.name}</h3>
+    <p style="font-size: 0.8rem; color: #666; margin-top: 2px;">場所: ${spot.place}</p>
+    ${stampPreviewHTML}
+    ${historyHTML}
     ${
       alreadyToday
-        ? `<p style="color: #2e7d32; font-weight: bold; margin: 12px 0;">✅ 本日のスタンプは獲得済みです</p>`
+        ? `<p style="color: #2e7d32; font-size: 0.85rem; font-weight: bold; margin-top: 12px;">✅ 本日のスタンプは獲得済みです</p>`
         : `
-          <div id="input-area">
-            <p style="font-size: 0.8rem;">NFCが使えない場合は4桁の番号を入力：</p>
+          <div id="input-area" style="margin-top: 14px; border-top: 1px solid #eee; padding-top: 12px;">
+            <p style="font-size: 0.8rem;">${isCollected ? '別の日のスタンプを追加（4桁番号）：' : 'NFCが使えない場合は4桁の番号を入力：'}</p>
             <input type="tel" maxlength="4" id="pass-input" class="passcode-input" placeholder="0000">
             <br>
             <button id="pass-submit" class="primary-btn">スタンプを押す</button>
           </div>
         `
     }
-    ${historyHTML}
   `;
 
   modal.classList.remove('hidden');
 
+  // 履歴ボタンをタップしたときにスタンプの色・ラベルを切り替える処理
+  document.querySelectorAll('.history-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.history-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const targetDate = btn.dataset.date;
+      const targetDesign = getDesignForDate(spot, targetDate);
+
+      const previewStamp = document.getElementById('preview-stamp');
+      const previewLabel = document.getElementById('preview-label');
+      const previewDate = document.getElementById('preview-date');
+
+      if (previewStamp) {
+        previewStamp.style.setProperty('--ink-color', targetDesign.color);
+        previewLabel.textContent = targetDesign.label;
+        previewDate.textContent = `表示中のスタンプ: ${targetDate}`;
+      }
+    });
+  });
+
+  // パスコード送信処理
   const submitBtn = document.getElementById('pass-submit');
   if (submitBtn) {
     submitBtn.addEventListener('click', () => {
@@ -127,7 +176,7 @@ function openSpotModal(spot, onUpdate) {
         showGetAnimationModal(spot, res);
       } else {
         input.classList.remove('animate-shake');
-        void input.offsetWidth; // アニメーション再発動用
+        void input.offsetWidth;
         input.classList.add('animate-shake');
         input.value = '';
       }
